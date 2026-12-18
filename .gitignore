@@ -1,0 +1,10 @@
+# state and secrets that examples can produce
+.env
+*.env
+!*.env.example
+*.tfstate
+*.tfstate.*
+*.pem
+*.key
+restic-password
+kubeconfig*

@@ -1,0 +1,11 @@
+# Needs: a CNI that enforces NetworkPolicy (Cilium, Calico, ...).
+# Cuts every pod in the namespace off, in and out. Used for containment too:
+# the pod keeps running while you watch it.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+  namespace: public-apps
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]

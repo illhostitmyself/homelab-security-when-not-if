@@ -1,0 +1,15 @@
+# Needs: Docker Compose v2.
+# Docker writes its own firewall rules for published ports and they skip the
+# host firewall. A port published with no address listens on every interface.
+
+services:
+  app-before:
+    image: nginx:1.27   # example image
+    ports:
+      - "8080:8080"             # reachable from every interface on this machine
+
+  app-after:
+    image: nginx:1.27
+    ports:
+      - "127.0.0.1:8081:8080"   # this machine only
+      # - "100.64.0.10:8082:8080"  # or your VPN interface address (placeholder)

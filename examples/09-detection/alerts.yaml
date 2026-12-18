@@ -1,0 +1,12 @@
+# Illustrative. Needs: Prometheus (or Alertmanager-compatible rules).
+# Adapt the labels and log queries to your own setup.
+groups:
+  - name: dead-mans-switch
+    rules:
+      # Always firing. Route it to an OUTSIDE service that alerts when it stops
+      # hearing from you, so you notice if monitoring itself is blinded.
+      - alert: Watchdog
+        expr: vector(1)
+        labels: {severity: none}
+        annotations:
+          summary: "Always firing. If the outside service stops hearing this, monitoring is down."

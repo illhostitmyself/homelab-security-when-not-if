@@ -1,0 +1,26 @@
+// Needs: a Tailscale tailnet. Paste into Access controls, or manage it with GitOps.
+// Placeholders: owner@example.com, friend@example.com, tag:server, tag:nas.
+{
+  "tagOwners": {
+    "tag:server": ["owner@example.com"],
+    "tag:nas":    ["owner@example.com"],
+  },
+
+  "grants": [
+    // Owner can reach everything.
+    {"src": ["owner@example.com"], "dst": ["*"], "ip": ["*"]},
+
+    // Friend gets one port on the servers, and nothing else.
+    // Do NOT put an allow-all grant above this one.
+    {"src": ["friend@example.com"], "dst": ["tag:server"], "ip": ["tcp:443"]},
+  ],
+
+  // The policy file refuses to save if a test fails.
+  "tests": [
+    {
+      "src": "friend@example.com",
+      "accept": ["tag:server:443"],
+      "deny": ["tag:server:22", "tag:server:6443", "tag:nas:445", "tag:nas:22"],
+    },
+  ],
+}

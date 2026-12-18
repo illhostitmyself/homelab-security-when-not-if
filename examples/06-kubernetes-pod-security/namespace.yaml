@@ -1,0 +1,11 @@
+# Needs: Kubernetes 1.25+ (Pod Security Admission).
+# Enforce per namespace instead of trusting every chart to get it right.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: public-apps
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: latest
+    pod-security.kubernetes.io/warn: restricted
+    pod-security.kubernetes.io/audit: restricted

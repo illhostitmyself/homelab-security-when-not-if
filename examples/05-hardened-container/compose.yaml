@@ -1,0 +1,22 @@
+# Needs: Docker Compose v2.
+# A container with no root, no writable filesystem, no capabilities and no
+# host mounts has little to offer someone who lands a shell in it.
+
+services:
+  media-server:
+    image: ghcr.io/example/media-server:1.2.3@sha256:REPLACE_WITH_THE_DIGEST
+    user: "1000:1000"            # non-root
+    read_only: true              # can't drop tools or tamper with the app
+    tmpfs:
+      - /tmp                     # a small writable scratch space
+    cap_drop:
+      - ALL                      # add back only what the app proves it needs
+    security_opt:
+      - no-new-privileges:true   # can't climb back up to root
+    ports:
+      - "127.0.0.1:32400:32400"
+    volumes:
+      - ./config:/config                 # the app's own state
+      - /srv/media:/media:ro             # reads movies, has no business editing them
+      # NEVER: - /var/run/docker.sock:/var/run/docker.sock
+      # Access to that socket is root on the host, even mounted read-only.

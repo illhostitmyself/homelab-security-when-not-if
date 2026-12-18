@@ -1,0 +1,24 @@
+# Illustrative. Needs: Loki ruler, and the Kubernetes audit log and node auth logs
+# shipped to Loki with the labels below (placeholders, adjust to yours).
+groups:
+  - name: attacker-must-do
+    rules:
+      - alert: ShellInsidePod
+        expr: 'count_over_time({job="kube-audit"} |= `"subresource":"exec"` [5m]) > 0'
+        labels: {severity: critical}
+        annotations: {summary: "Someone opened a shell inside a pod"}
+
+      - alert: SecretRead
+        expr: 'count_over_time({job="kube-audit"} |= `"resource":"secrets"` |= `"verb":"get"` [5m]) > 5'
+        labels: {severity: warning}
+        annotations: {summary: "Unusual number of secret reads"}
+
+      - alert: RbacChanged
+        expr: 'count_over_time({job="kube-audit"} |~ `"resource":"(clusterrolebindings|rolebindings)"` |~ `"verb":"(create|update|patch)"` [5m]) > 0'
+        labels: {severity: critical}
+        annotations: {summary: "Permissions changed"}
+
+      - alert: SshLoginUnexpected
+        expr: 'count_over_time({job="auth"} |= `Accepted publickey` != `from 192.168.1.` != `from 100.` [5m]) > 0'
+        labels: {severity: critical}
+        annotations: {summary: "SSH login from outside the home network and VPN"}

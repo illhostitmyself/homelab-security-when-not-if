@@ -1,0 +1,37 @@
+# A pod that passes the "restricted" profile, with no API token mounted.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: media-server
+  namespace: public-apps
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: media-server}
+  template:
+    metadata:
+      labels: {app: media-server}
+    spec:
+      automountServiceAccountToken: false   # it never talks to the Kubernetes API
+      # Keep public apps on their own node (a DMZ), away from the control plane.
+      nodeSelector:
+        example.com/zone: dmz
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: media-server
+          image: ghcr.io/example/media-server:1.2.3@sha256:REPLACE_WITH_THE_DIGEST
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
+          volumeMounts:
+            - {name: media, mountPath: /media, readOnly: true}
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: media
+          persistentVolumeClaim: {claimName: media, readOnly: true}
+        - name: tmp
+          emptyDir: {}
