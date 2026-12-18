@@ -2,7 +2,7 @@
 
 Companion files for the video **AI Will Attack Your Homelab (Here's My 3-Tier Fix)**.
 
-Watch: {{VIDEO_URL}}
+Watch: https://www.youtube.com/watch?v=nNwK1DQ6B98
 
 The video's promise: stop assuming you won't get breached and start limiting the damage when you are. Three tiers, each one covering the failure of the last:
 
